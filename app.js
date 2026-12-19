@@ -87,10 +87,11 @@ function makeGen(key){const k=key&&G[key]?key:rnd(GK);const g=G[k]();const d=g.d
  return{id:"g-"+k,ty:k,t:TY[k].n,q:g.q,o:opts,e:g.e,h:TY[k].h,src:"новые числа"}}
 
 /* ---------- состояние ---------- */
-const S={sel:[],view:"",filter:"all",topic:"",pool:[],i:0,cur:null,picked:null,hint:false,gkey:"",ti:0,show:false,ci:0,qi:0,write:{}};
+const S={hist:[],qh:[],sel:[],view:"",filter:"all",topic:"",pool:[],i:0,cur:null,picked:null,hint:false,gkey:"",ti:0,show:false,ci:0,qi:0,write:{}};
 let EX=null;try{EX=JSON.parse(localStorage.getItem("icb-exam")||"null")}catch(e){}
 const saveEx=()=>{try{localStorage.setItem("icb-exam",JSON.stringify(EX))}catch(e){}};
 
+const lab=x=>{const m=/^([^:]{3,40}):\s/.exec(x);return m?`<b>${esc(m[1])}:</b> ${esc(x.slice(m[0].length))}`:esc(x)};
 const deal=q=>{const c=q.c||1,ord=shuf(q.o.map((_,i)=>i));const ok=ord.map((o,i)=>o<c?i:-1).filter(i=>i>=0);return{...q,o:ord.map(i=>q.o[i]),ok,a:ok[0],multi:c>1}};
 const same=(q,p)=>q.multi?Array.isArray(p)&&p.length===q.ok.length&&q.ok.every(i=>p.includes(i)):p===q.a;
 const part=(q,p)=>same(q,p)?1:q.multi&&Array.isArray(p)?Math.max(0,(p.filter(i=>q.ok.includes(i)).length-p.filter(i=>!q.ok.includes(i)).length)/q.ok.length):0;
@@ -100,9 +101,10 @@ const rightText=q=>q.ok.map(i=>q.o[i]).join("; ");
 /* ---------- общие блоки ---------- */
 function formulaBox(ty){const T=TY[ty];if(!T||!T.f)return"";
  return `<div class="fbox"><div class="lbl">Формула</div>${tex(T.f)}<p class="vars">${esc(T.v)}</p></div>`}
+const catMini=m=>`<svg class="cat-mini" viewBox="0 0 40 40" aria-hidden="true"><path d="M6 22 L7 4 L15 12 L25 12 L33 4 L34 22 C34 32 27 36 20 36 C13 36 6 32 6 22 Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>${m===2?'<path d="M11 21 q3 -4 6 0 M23 21 q3 -4 6 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M16 27 q4 4 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>':m===1?'<circle cx="14" cy="21" r="2.2" fill="currentColor"/><circle cx="26" cy="21" r="2.2" fill="currentColor"/><path d="M16 28 h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>':'<path d="M11 19 l5 2 M29 19 l-5 2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="14" cy="23" r="2" fill="currentColor"/><circle cx="26" cy="23" r="2" fill="currentColor"/><path d="M16 30 q4 -3 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'}</svg>`;
 function solution(q,picked){const ok=same(q,picked),pp=part(q,picked),T=TY[q.ty]||{};
  return `<div class="sol ${ok?"good":"poor"}">
- <p class="verdict">${ok?"Верно":pp>0?"Частично верно":"Неверно"} — ${q.multi?"верные ответы":"правильный ответ"}: <b>${esc(rightText(q))}</b></p>
+ <p class="verdict">${catMini(ok?2:pp>0?1:0)}${ok?"Верно":pp>0?"Частично верно":"Неверно"} — ${q.multi?"верные ответы":"правильный ответ"}: <b>${esc(rightText(q))}</b></p>
  ${formulaBox(q.ty)}
  <div class="lbl">Решение</div><p class="steps">${nl(q.e)}</p>
  ${T.trap?`<div class="lbl">Ловушка</div><p>${esc(T.trap)}</p>`:""}
@@ -141,12 +143,12 @@ function poolFor(){let p=ALL;const F=S.filter;
  if(F==="test")p=[...BANK,...TQ];else if(F==="task")p=TASKS;else if(F==="theory")p=[...FORMQ,...TQ,...EXTRA];else if(F==="case")p=CASEQ;else if(F==="wrong")p=ALL.filter(q=>store.wrong[q.id]);
  if(S.topic)p=p.filter(q=>q.ty===S.topic);return shuf(p)}
 function vTest(){
- if(!S.pool.length&&S.cur===null){S.pool=poolFor();S.i=0;S.cur=S.pool[0]?deal(S.pool[0]):false;S.picked=null;S.sel=[];S.hint=false}
+ if(!S.pool.length&&S.cur===null){S.pool=poolFor();S.i=0;S.hist=[];S.cur=S.pool[0]?deal(S.pool[0]):false;S.picked=null;S.sel=[];S.hint=false}
  const F=[["all","Все"],["test","Из тестов"],["task","Задачи"],["theory","Теория"],["case","Кейсы"],["wrong",`Мои ошибки · ${Object.keys(store.wrong).length}`]];
  const topics=[...new Set(ALL.map(q=>q.ty))];
  return `<section class="tools"><div class="chips">${F.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${S.filter===k}">${l}</button>`).join("")}</div>
  <label class="sel"><span>Тема</span><select id="topic"><option value="">Все темы</option>${topics.map(t=>`<option value="${t}" ${S.topic===t?"selected":""}>${esc(tyName(t))}</option>`).join("")}</select></label></section>
- <div class="grid"><div>${S.cur?qCard(S.cur,S.i+1,S.pool.length)+`<div class="row"><button class="btn alt" id="skip">Пропустить</button><button class="btn" id="next" ${S.picked===null?"disabled":""}>Дальше</button></div>`:`<article class="card"><p class="q">${S.filter==="wrong"?"Ошибок пока нет. Реши что-нибудь в других наборах.":"Вопросы в этом наборе закончились."}</p><button class="btn" id="restart">Начать заново</button></article>`}</div>
+ <div class="grid"><div>${S.cur?qCard(S.cur,S.i+1,S.pool.length)+`<div class="row"><button class="btn alt" id="prev" ${S.i?"":"disabled"}>Назад</button><button class="btn alt" id="skip" ${S.picked===null?"":"hidden"}>Пропустить</button><button class="btn" id="next" ${S.picked===null?"disabled":""}>Дальше</button></div>`:`<article class="card"><p class="q">${S.filter==="wrong"?"Ошибок пока нет. Реши что-нибудь в других наборах.":"Вопросы в этом наборе закончились."}</p><button class="btn" id="restart">Начать заново</button></article>`}</div>
  <aside class="side"><div class="stats"><div><span>${store.done}</span>решено</div><div><span>${store.done?Math.round(store.right/store.done*100):0}%</span>верно</div></div>${weak()}<p class="meta">Статистика хранится только в этом браузере.</p></aside></div>`}
 
 function vGen(){
@@ -175,10 +177,10 @@ function vCases(){const c=CASES[S.ci],key="cs"+S.ci;S.write.ck=S.write.ck||{};co
  <article class="card"><span class="tag">Блок 3 · кейс</span><h2>${esc(c.n)}</h2><p>${esc(c.s)}</p>
  <div class="task"><b>Задание:</b> ${esc(c.w)}</div>
  <details ${S.wopen?"open":""} id="wd"><summary>Ответить письменно</summary>${writeArea(key,"Твой разбор кейса…")}</details>
- ${S.show?`<div class="answer"><div class="lbl">Эталонный разбор</div><ol>${c.full.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>${checklist(key,c.k,ticks)}`:""}
+ ${S.show?`<div class="answer"><div class="lbl">Эталонный разбор</div><ol>${c.full.map(x=>`<li>${lab(x)}</li>`).join("")}</ol></div>${checklist(key,c.k,ticks)}`:""}
  <div class="row"><span></span><button class="btn alt" id="cshow">${S.show?"Скрыть разбор":"Показать эталонный разбор"}</button></div></article>
  <h3 class="sub">Проверь себя</h3>
- ${qCard(S.cur,S.qi+1,c.qs.length)}<div class="row"><span></span><button class="btn" id="cnext" ${S.picked===null?"disabled":""}>${S.qi+1<c.qs.length?"Следующий вопрос":"Следующий кейс"}</button></div>`}
+ ${qCard(S.cur,S.qi+1,c.qs.length)}<div class="row"><button class="btn alt" id="cprev" ${S.qi?"":"disabled"}>Назад</button><button class="btn" id="cnext" ${S.picked===null?"disabled":""}>${S.qi+1<c.qs.length?"Следующий вопрос":"Следующий кейс"}</button></div>`}
 
 /* ---------- пробный экзамен ---------- */
 function newExam(train){const tasks=shuf([...shuf(TASKS).slice(0,5),...Array.from({length:5},()=>makeGen())]);
@@ -201,10 +203,10 @@ function vExam(){
   ${EX.train?`<details><summary>Подсказка: план ответа</summary><ol>${t.k.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></details>`:""}
   <textarea id="exw1" data-ex="w1" rows="14" placeholder="Определение, классификация, сравнение, формулы, пример…">${esc(EX.w1)}</textarea>
   <div class="row"><button class="btn alt" id="exquit">Прервать экзамен</button><button class="btn" id="exnext1">Перейти к блоку 2</button></div></article>`}
- if(st==="b2"){const q=EX.b2[EX.i2];const hint=EX.h2[EX.i2];return exHead()+`<article class="card"><div class="qhead"><span class="tag">Блок 2 · ${esc(q.t)}</span><span class="src">${q.ty==="formula"||q.ty==="theory"?"теория":"задача"}</span></div><div class="prog"><i style="width:${EX.i2/EX.b2.length*100}%"></i></div><div class="meta">Вопрос ${EX.i2+1} из ${EX.b2.length}</div><p class="q">${esc(q.q)}</p>
+ if(st==="b2"){const q=EX.b2[EX.i2];const hint=EX.h2[EX.i2];return exHead()+`<article class="card"><div class="qhead"><span class="tag">Блок 2 · ${esc(q.t)}</span><span class="src">${q.ty==="formula"||q.ty==="theory"?"теория":"задача"}</span></div><div class="prog"><i style="width:${EX.i2/EX.b2.length*100}%"></i></div><div class="meta">Вопрос ${EX.i2+1} из ${EX.b2.length}</div><div class="qnav" aria-label="Переход к вопросу">${EX.b2.map((_,k)=>`<button class="qn${k===EX.i2?" cur":answered(EX.a2[k])?" done":""}" data-go="${k}" aria-label="Вопрос ${k+1}">${k+1}</button>`).join("")}</div><p class="q">${esc(q.q)}</p>
   ${q.multi?`<p class="multi">Несколько верных ответов — отметь все.</p>`:""}<div class="opts">${q.o.map((o,i)=>{const v=EX.a2[EX.i2],on=Array.isArray(v)?v.includes(i):v===i;return `<button class="opt${q.multi?" box":""}${on?" sel":""}" data-x="${i}"><b>${q.multi?(on?"✓":""):L[i]}</b><span>${esc(o)}</span></button>`}).join("")}</div>
   ${EX.train?(hint?`<div class="hintbox"><div class="lbl">Подсказка</div><p>${esc(q.h||"")}</p>${TY[q.ty]&&TY[q.ty].f?tex(TY[q.ty].f):""}</div>`:`<button class="link" id="exhint">Показать подсказку</button>`):""}
-  <div class="row"><button class="btn alt" id="exprev" ${EX.i2?"":"disabled"}>Назад</button><span class="meta">Отвечено ${EX.a2.filter(answered).length} из ${EX.b2.length}</span><button class="btn" id="exnext2" ${answered(EX.a2[EX.i2])?"":"disabled"}>${EX.i2+1<EX.b2.length?"Дальше":"К блоку 3"}</button></div></article>`}
+  <div class="row"><button class="btn alt" id="exprev" ${EX.i2?"":"disabled"}>Назад</button><span class="meta">Отвечено ${EX.a2.filter(answered).length} из ${EX.b2.length}</span><button class="btn" id="exnext2">${EX.i2+1<EX.b2.length?"Дальше":"К блоку 3"}</button></div></article>`}
  if(st==="b3"||st==="b3w"){const c=CASES[EX.ci];return exHead()+`<article class="card"><span class="tag">Блок 3 · кейс</span><h2>${esc(c.n)}</h2><p>${esc(c.s)}</p></article>
   ${EX.b3q.map((q,qi)=>`<article class="card"><p class="q">${qi+1}. ${esc(q.q)}</p><div class="opts">${q.o.map((o,i)=>`<button class="opt${EX.a3[qi]===i?" sel":""}" data-y="${qi}-${i}"><b>${L[i]}</b><span>${esc(o)}</span></button>`).join("")}</div>${EX.train?`<p class="meta">Подсказка: ${esc(q.h)}</p>`:""}</article>`).join("")}
   <article class="card"><div class="task"><b>Письменное задание:</b> ${esc(c.w)}</div>${EX.train?`<details><summary>Подсказка: что раскрыть</summary><ol>${c.k.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></details>`:""}
@@ -219,13 +221,13 @@ function vExam(){
   <details><summary>Эталонный ответ</summary><div class="answer">${blocks(t.b)}</div></details>${checklist("ex1",t.k,EX.ck1)}</article>
   <article class="card"><span class="tag">Блок 2 · ${s.b2} из ${EX.b2.length}</span><div class="res">${EX.b2.map((q,i)=>{const ok=same(q,EX.a2[i]),pp=part(q,EX.a2[i]);const yours=Array.isArray(EX.a2[i])?EX.a2[i].map(k=>q.o[k]).join("; "):q.o[EX.a2[i]];return `<details class="${ok?"v":"x"}"><summary><b>${i+1}.</b> ${esc(q.t)} — ${ok?"верно":pp>0?"частично ("+Math.round(pp*100)+"%)":"ошибка"}${EX.h2[i]?" · с подсказкой":""}</summary><p class="q small">${esc(q.q)}</p>${ok?"":`<p>Твой ответ: ${esc(yours??"—")}</p>`}${solution(q,EX.a2[i])}</details>`}).join("")}</div></article>
   <article class="card"><span class="tag">Блок 3</span><h3>${esc(c.n)}</h3>${EX.b3q.map((q,i)=>`<details class="${EX.a3[i]===q.a?"v":"x"}"><summary>${esc(q.q)} — ${EX.a3[i]===q.a?"верно":"ошибка"}</summary>${solution(q,EX.a3[i])}</details>`).join("")}
-  <div class="lbl">Твой разбор</div><p class="yours">${EX.w3?nl(EX.w3):"<i>Ответа нет</i>"}</p><details><summary>Эталонный разбор</summary><ol>${c.full.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></details>${checklist("ex3",c.k,EX.ck3)}</article>
+  <div class="lbl">Твой разбор</div><p class="yours">${EX.w3?nl(EX.w3):"<i>Ответа нет</i>"}</p><details><summary>Эталонный разбор</summary><ol>${c.full.map(x=>`<li>${lab(x)}</li>`).join("")}</ol></details>${checklist("ex3",c.k,EX.ck3)}</article>
   <div class="row"><span></span><button class="btn" id="exnew">Новый экзамен</button></div>`}
 
 /* ---------- рендер и события ---------- */
 const VIEWS={test:vTest,gen:vGen,exam:vExam,theory:vTheory,cases:vCases,formulas:vFormulas};
 function render(){document.querySelectorAll("#nav a").forEach(a=>a.setAttribute("aria-current",a.hash==="#"+S.view?"page":"false"));$("#app").innerHTML=VIEWS[S.view]()}
-const reset=()=>{S.sel=[];S.cur=null;S.picked=null;S.sel=[];S.hint=false;S.pool=[];S.show=false;S.wopen=false};
+const reset=()=>{S.hist=[];S.qh=[];S.sel=[];S.cur=null;S.picked=null;S.sel=[];S.hint=false;S.pool=[];S.show=false;S.wopen=false};
 
 $("#app").addEventListener("click",e=>{
  const a=e.target.closest("a[data-th],a[data-case]");if(a){if(a.dataset.th)S.ti=+a.dataset.th;if(a.dataset.case){S.ci=+a.dataset.case;S.qi=0}return}
@@ -234,23 +236,24 @@ $("#app").addEventListener("click",e=>{
  if(id==="check"&&S.sel.length){S.picked=[...S.sel];rec(S.cur,same(S.cur,S.picked));return render()}
  if(ds.f){S.filter=ds.f;S.topic="";reset();return render()}
  if(ds.train){if(G[ds.train]){S.gkey=ds.train;S.view="gen";reset();if(location.hash!=="#gen")location.hash="#gen"}else{S.filter="all";S.topic=ds.train;reset()}render();scrollTo({top:0});return}
+ if(ds.go!==undefined){EX.i2=+ds.go;saveEx();return render()}
  if(ds.x!==undefined){const q=EX.b2[EX.i2],i=+ds.x;if(q.multi){const v=Array.isArray(EX.a2[EX.i2])?EX.a2[EX.i2]:[];EX.a2[EX.i2]=v.includes(i)?v.filter(x=>x!==i):[...v,i]}else EX.a2[EX.i2]=i;saveEx();return render()}
  if(ds.y){const[qi,i]=ds.y.split("-").map(Number);EX.a3[qi]=i;saveEx();return render()}
  switch(id){
  case"hint":S.hint=true;break;
- case"next":case"skip":S.i++;S.cur=S.pool[S.i]?deal(S.pool[S.i]):false;S.picked=null;S.sel=[];S.hint=false;break;
+ case"next":case"skip":case"prev":{S.hist[S.i]={cur:S.cur,picked:S.picked,sel:S.sel,hint:S.hint};S.i+=id==="prev"?-1:1;const h=S.hist[S.i];if(h){S.cur=h.cur;S.picked=h.picked;S.sel=h.sel;S.hint=h.hint}else{S.cur=S.pool[S.i]?deal(S.pool[S.i]):false;S.picked=null;S.sel=[];S.hint=false}break}
  case"restart":reset();break;
  case"gnew":S.cur=deal(makeGen(S.gkey));S.picked=null;S.sel=[];S.hint=false;break;
  case"tnext":S.ti=(S.ti+1)%TH.length;S.show=false;break;
  case"tprev":S.ti=(S.ti+TH.length-1)%TH.length;S.show=false;break;
  case"tshow":case"cshow":S.show=!S.show;break;
- case"cnext":if(S.qi+1<CASES[S.ci].qs.length)S.qi++;else{S.ci=(S.ci+1)%CASES.length;S.qi=0;S.show=false}S.cur=null;break;
+ case"cnext":case"cprev":{S.qh[S.ci+"-"+S.qi]={cur:S.cur,picked:S.picked,sel:S.sel,hint:S.hint};if(id==="cprev")S.qi--;else if(S.qi+1<CASES[S.ci].qs.length)S.qi++;else{S.ci=(S.ci+1)%CASES.length;S.qi=0;S.show=false}const h=S.qh[S.ci+"-"+S.qi];if(h){S.cur=h.cur;S.picked=h.picked;S.sel=h.sel;S.hint=h.hint}else S.cur=null;break}
  case"exstart":newExam($("#extrain").checked);break;
  case"exquit":case"exnew":EX=null;saveEx();break;
  case"exnext1":EX.stage="b2";saveEx();break;
  case"exhint":EX.h2[EX.i2]=true;saveEx();break;
  case"exprev":EX.i2--;saveEx();break;
- case"exnext2":if(EX.i2+1<EX.b2.length)EX.i2++;else EX.stage="b3";saveEx();break;
+ case"exnext2":if(EX.i2+1<EX.b2.length)EX.i2++;else{const miss=EX.b2.map((_,k)=>k).filter(k=>!answered(EX.a2[k]));if(miss.length&&!confirm(`Без ответа: ${miss.map(k=>k+1).join(", ")}. Перейти к блоку 3?`)){EX.i2=miss[0];saveEx();break}EX.stage="b3"}saveEx();break;
  case"exback3":EX.stage="b2";saveEx();break;
  case"exfinish":EX.stage="res";EX.end=Date.now();saveEx();break;
  default:return}
