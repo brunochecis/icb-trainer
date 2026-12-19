@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тренажёр ИЦБ</title>
+<meta name="claude:search" content="Тренажёр для подготовки к экзамену по инвестициям в ценные бумаги. Пробный экзамен из трёх блоков (теория, тесты, кейс), тесты с подсказками и пошаговыми решениями, генератор задач с новыми числами, полные ответы по теории, разборы кейсов и шпаргалка формул. Похож на Quizlet или банк тестов с самопроверкой.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf5);--mute:light-dark(#5d6170,#a3a6b8);--line:light-dark(#dfe1e8,#2a2c3d);--soft:light-dark(#f3f4f8,#161827);--blue:light-dark(#1d2bd8,#8c95ff);--bluebg:light-dark(#eef0ff,#191c3a);--onblue:light-dark(#fff,#0d0e18);--ok:light-dark(#0f7a3e,#4fd08a);--okbg:light-dark(#e7f5ec,#10291c);--bad:light-dark(#c0242c,#ff7a80);--badbg:light-dark(#fbe9ea,#2e1418);--warm:light-dark(#fff6d6,#2b2612)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}html{scroll-padding-top:72px}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:700;line-height:1.12;margin:0 0 8px}
+button,select,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding-inline:max(16px,4vw)}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:#1d2bd8;color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) header{background:#141a8a}}
+:root[data-theme=dark] header{background:#141a8a}
+header .wrap{padding-block:22px 0}
+header h1{font-size:clamp(30px,5vw,46px);margin:0}
+header p{margin:6px 0 16px;opacity:.88;max-width:62ch}
+nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;color:#fff;text-decoration:none;padding:12px 15px;border-radius:12px 12px 0 0;font-weight:600;opacity:.82;min-height:46px}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+</style>
+<header>
+  <div class="wrap">
+    <h1>Тренажёр ИЦБ</h1>
+    <p>Инвестиции в ценные бумаги: пробный экзамен по трём блокам, тесты с подсказками и полными решениями, теория, кейсы и формулы.</p>
+    <nav id="nav">
+      <a href="#exam">Пробный экзамен</a>
+      <a href="#test">Тесты</a>
+      <a href="#gen">Задачи</a>
+      <a href="#theory">Теория</a>
+      <a href="#cases">Кейсы</a>
+      <a href="#formulas">Формулы</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+main{padding-block:22px 56px;display:grid;gap:14px}
+.card{border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,28px);background:var(--bg)}
+.card h2{font-size:clamp(22px,3vw,30px)}.card h3{font-size:21px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:9px 15px;min-height:44px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--onblue)}
+.sel{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sel span{color:var(--mute);font-size:14px}
+select{font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);min-height:44px;max-width:100%}
+.grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1fr) 280px;align-items:start}}
+.qhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tag{font-size:13px;font-weight:600;color:var(--blue)}
+.src{font-size:13px;color:var(--mute)}
+.meta{color:var(--mute);font-size:14px}
+.lead{margin:0;max-width:70ch}
+.q{font-size:clamp(18px,2.3vw,21px);font-weight:500;margin:10px 0 18px}
+.q.small{font-size:16px;margin:8px 0}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;width:100%;border:1px solid var(--line);background:var(--soft);border-radius:14px;padding:12px 14px;min-height:50px}
+.opt b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:1px solid var(--line);font-size:14px}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt:disabled{cursor:default}
+.opt.sel{border-color:var(--blue);background:var(--bluebg)}.opt.sel b{background:var(--blue);color:var(--onblue);border-color:var(--blue)}
+.opt.box b{border-radius:7px}
+.opt.miss{border:2px dashed var(--ok)}.opt.miss b{border-color:var(--ok)}
+.multi{margin:-8px 0 12px;font-size:14px;font-weight:600;color:var(--blue)}
+.note{background:var(--warm);border-radius:10px;padding:8px 12px}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}.opt.ok b{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opt.bad{background:var(--badbg);border-color:var(--bad)}.opt.bad b{background:var(--bad);color:#fff;border-color:var(--bad)}
+.prog{height:6px;background:var(--soft);border-radius:6px;overflow:hidden;margin:12px 0 4px}.prog i{display:block;height:100%;background:var(--blue)}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-top:14px}
+.btn{border:0;background:var(--blue);color:var(--onblue);border-radius:14px;padding:12px 20px;font-weight:600;min-height:48px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.alt{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.link{background:none;border:0;color:var(--blue);font-weight:600;padding:12px 0;min-height:44px}
+.lbl{font-size:13px;font-weight:700;color:var(--mute);margin:14px 0 4px}
+.sol{margin-top:16px;padding:16px 18px;border-radius:14px;background:var(--soft);border-left:5px solid var(--ok)}
+.sol.poor{border-left-color:var(--bad)}
+.sol .verdict{margin:0;font-size:17px}
+.sol p{margin:4px 0}
+.steps{font-variant-numeric:tabular-nums}
+.fbox{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 14px;margin:6px 0;overflow-x:auto}
+.fbox .lbl{margin-top:8px}
+.vars{font-size:14px;color:var(--mute);margin:0 0 8px}
+.hintbox{margin-top:14px;padding:14px 16px;border-radius:14px;background:var(--warm)}
+.hintbox p{margin:0}
+.hintbox .lbl{margin-top:0}
+.plainf{font-family:Spectral,Georgia,serif;font-size:19px;padding:8px 0;overflow-x:auto}
+.katex-display{margin:.5em 0;overflow-x:auto;overflow-y:hidden;padding-block:2px}
+.side{display:grid;gap:12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stats div{border:1px solid var(--line);border-radius:14px;padding:12px;color:var(--mute);font-size:14px}
+.stats span{display:block;font-family:Spectral,Georgia,serif;font-size:30px;font-weight:700;color:var(--ink);line-height:1.1}
+.weak .lbl{margin-top:0}
+.wrow{display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:4px 8px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 0;min-height:44px}
+.wrow span{font-size:14px;grid-column:1/3}
+.wrow i,.brow i{height:8px;background:var(--soft);border-radius:8px;overflow:hidden;display:block}
+.wrow s,.brow s{display:block;height:100%;background:var(--bad);text-decoration:none}
+.wrow em{font-style:normal;font-size:13px;color:var(--mute);text-align:right}
+</style>
+<main class="wrap" id="app"><p class="meta">Загрузка…</p></main>
+
+<style>
+.crit{background:var(--soft);border-radius:12px;padding:10px 14px;font-size:15px}
+.plan ol,.answer ol,.plan3{padding-left:22px}.plan li,.answer li,.plan3 li{margin:6px 0}
+.answer{margin-top:10px}
+.answer p,.answer li{max-width:75ch}
+.ex{background:var(--bluebg);border-radius:12px;padding:10px 14px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--soft)}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+textarea{width:100%;font-size:16px;line-height:1.5;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--soft);resize:vertical;margin-top:10px}
+details{margin-top:12px}
+summary{cursor:pointer;font-weight:600;color:var(--blue);min-height:36px;padding-block:6px}
+.check{margin-top:16px;border-top:1px solid var(--line);padding-top:6px}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;min-height:44px;cursor:pointer}
+.check input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--blue)}
+.selfscore{background:var(--bluebg);border-radius:12px;padding:10px 14px}
+.selfscore b{font-family:Spectral,Georgia,serif;font-size:24px}
+.task{background:var(--warm);border-radius:12px;padding:12px 14px;margin-top:12px}
+.sub{font-size:22px;margin:8px 0 0}
+.fgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.fcard{display:flex;flex-direction:column}.fcard .btn{margin-top:auto;align-self:flex-start}
+.fcard p{margin:6px 0;font-size:15px}.trap{color:var(--mute)}
+.frow{border-bottom:1px solid var(--line);padding:6px 0}
+.exhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.steps3{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:0}
+.steps3 li{padding:7px 12px;border-radius:999px;background:var(--soft);font-size:14px;color:var(--mute)}
+.steps3 li.on{background:var(--blue);color:var(--onblue);font-weight:600}
+.clock{font-family:Spectral,Georgia,serif;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.toggle{display:flex;gap:10px;align-items:flex-start;margin-top:12px;min-height:44px;cursor:pointer}
+.toggle input{width:22px;height:22px;flex:none;accent-color:var(--blue)}
+.result h2{font-size:clamp(30px,5vw,44px)}
+.bars{display:grid;gap:10px;margin-top:12px}
+.brow{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 44px;gap:10px;align-items:center}
+.brow i{height:14px}.brow s{background:var(--blue)}.brow b{font-family:Spectral,Georgia,serif;font-size:22px;text-align:right}
+.res{display:grid;gap:8px}
+.res details,.card>details.v,.card>details.x{margin:0;padding:10px 14px;border-radius:12px;background:var(--soft);border-left:5px solid var(--ok)}
+.card>details.v,.card>details.x{margin-top:8px}
+details.x{border-left-color:var(--bad)!important}
+.res summary,details.v summary,details.x summary{color:var(--ink);font-weight:500}
+.yours{background:var(--soft);border-radius:12px;padding:12px 14px;white-space:normal}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer .wrap{padding-block:18px}
+</style>
+<footer><div class="wrap">Вопросы блока 2 (задачи и теория) взяты из тестов семестра; где ответ теста расходится с точным расчётом, это сказано в решении. Прогресс и черновики ответов хранятся только в этом браузере.</div></footer>
+
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script src="data.js"></script>
+<script src="tq.js"></script>
+<script src="app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" async onload="dispatchEvent(new Event('katex-ready'))"></script>
+</body>
+</html>
