@@ -173,6 +173,19 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .stats.big span{font-size:40px}
 .wrow{display:block}
 .steps li{margin:6px 0}
+.catmenu{position:absolute;left:0;bottom:66px;display:grid;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.18);pointer-events:auto;min-width:230px}
+.catmenu[hidden]{display:none}
+.catmenu button{border:0;background:none;text-align:left;padding:10px 12px;border-radius:10px;font:inherit;font-size:15px;color:var(--ink);min-height:44px}
+.catmenu button:hover{background:var(--soft)}
+.cattoast{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:opacity .5s,transform .5s;max-width:92vw}
+.cattoast.gone{opacity:0;transform:translate(-50%,-10px)}
+.paws{position:fixed;inset:0;pointer-events:none;z-index:25;overflow:hidden}
+.paws span{position:absolute;top:-40px;animation:pawfall 2.6s ease-in forwards}
+@keyframes pawfall{to{transform:translate(var(--x),110vh) rotate(260deg);opacity:.2}}
+.catpill{position:fixed;left:80px;bottom:18px;z-index:6;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;font-variant-numeric:tabular-nums;box-shadow:0 4px 14px rgba(0,0,0,.12);min-height:40px}
+.catpill[hidden]{display:none}
+html.nocats .catpill,html.nocats .cattoast,html.nocats .paws{display:none}
+@media (max-width:700px){.catpill{left:62px}.catmenu{bottom:52px}}
 </style>
 <main class="wrap" id="app"><p class="meta">Загрузка…</p></main>
 
@@ -220,7 +233,7 @@ details.x{border-left-color:var(--bad)!important}
 footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 footer .wrap{padding-block:18px}
 </style>
-<footer><div class="wrap"><svg class="cat-sleep" viewBox="0 0 70 32" aria-hidden="true"><path d="M8 28 C4 16 16 10 30 12 C40 13 46 18 46 28 Z" fill="currentColor" opacity=".55"/><path d="M38 28 C38 18 44 14 50 15 L52 9 L56 15 L60 15 L63 9 L64 17 C68 21 66 28 60 28 Z" fill="currentColor" opacity=".7"/><path d="M50 22 q2 1.5 4 0 M57 22 q2 1.5 4 0" stroke="var(--bg)" stroke-width="1.3" fill="none" stroke-linecap="round"/><path d="M8 28 C2 28 2 22 8 22" stroke="currentColor" stroke-width="3" fill="none" opacity=".55" stroke-linecap="round"/><text class="z" x="62" y="8" font-size="8" fill="currentColor">z</text><text class="z z2" x="66" y="5" font-size="6" fill="currentColor">z</text></svg>Вопросы блока 2 (задачи и теория) взяты из тестов семестра; где ответ теста расходится с точным расчётом, это сказано в решении. Прогресс и черновики ответов хранятся только в этом браузере.<br><button class="catbtn" id="cattoggle" onclick="var h=document.documentElement,off=h.classList.toggle('nocats');try{localStorage.setItem('kf-cats',off?'off':'on')}catch(e){}this.textContent=off?'Вернуть котиков':'Убрать котиков'">Убрать котиков</button><script>if(document.documentElement.classList.contains("nocats"))document.getElementById("cattoggle").textContent="Вернуть котиков"</script></div></footer>
+<footer><div class="wrap"><svg class="cat-sleep" viewBox="0 0 70 32" aria-hidden="true"><path d="M8 28 C4 16 16 10 30 12 C40 13 46 18 46 28 Z" fill="currentColor" opacity=".55"/><path d="M38 28 C38 18 44 14 50 15 L52 9 L56 15 L60 15 L63 9 L64 17 C68 21 66 28 60 28 Z" fill="currentColor" opacity=".7"/><path d="M50 22 q2 1.5 4 0 M57 22 q2 1.5 4 0" stroke="var(--bg)" stroke-width="1.3" fill="none" stroke-linecap="round"/><path d="M8 28 C2 28 2 22 8 22" stroke="currentColor" stroke-width="3" fill="none" opacity=".55" stroke-linecap="round"/><text class="z" x="62" y="8" font-size="8" fill="currentColor">z</text><text class="z z2" x="66" y="5" font-size="6" fill="currentColor">z</text></svg>Вопросы и задачи — по программе и примерным условиям экзамена по корпоративным финансам 2026. Нажми на котика внизу слева: поддержка, формулы, котик-таймер и ачивки 🐾. Прогресс и черновики ответов хранятся только в этом браузере.<br><button class="catbtn" id="cattoggle" onclick="var h=document.documentElement,off=h.classList.toggle('nocats');try{localStorage.setItem('kf-cats',off?'off':'on')}catch(e){}this.textContent=off?'Вернуть котиков':'Убрать котиков'">Убрать котиков</button><script>if(document.documentElement.classList.contains("nocats"))document.getElementById("cattoggle").textContent="Вернуть котиков"</script></div></footer>
 <div id="bgwords" aria-hidden="true"></div>
 <div id="buddy" aria-hidden="true"><svg viewBox="0 0 64 64"><path class="tl" d="M46 56 C58 56 60 44 54 40" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M14 58 C12 40 20 32 32 32 C44 32 50 40 48 58 Z" fill="currentColor"/><path d="M16 30 L14 10 L26 20 Q32 18 38 20 L50 10 L48 30 C48 40 40 44 32 44 C24 44 16 40 16 30 Z" fill="currentColor"/><ellipse cx="25" cy="30" rx="2.4" ry="3.2" fill="var(--bg)"/><ellipse cx="39" cy="30" rx="2.4" ry="3.2" fill="var(--bg)"/><path d="M30 36 L34 36 L32 38 Z" fill="var(--bg)"/><path d="M20 36 L8 34 M20 38 L9 40 M44 36 L56 34 M44 38 L55 40" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg><div class="say"></div></div>
 <script>
@@ -228,14 +241,6 @@ footer .wrap{padding-block:18px}
 var W=["бро, ты не сдашь","бро, у тебя летник","WACC сам себя не посчитает","а NPV кто считать будет?","мяу = маржинальный доход","летник уже бронирует тебя","точка безубыточности твоего терпения","(1+i)(1+α) − 1, запомни","открой конспект, бро","амортизация твоей подготовки: 100%","ещё одна задача и спать","Фишер верит в тебя","D₁ = D₀ × индекс, бро","котик верит в тебя","100 баллов или летник","пояснение = 20 баллов, не забудь","без паники, это просто дисконтирование","Гордон смотрит на тебя"];
 var box=document.getElementById("bgwords"),n=window.innerWidth<700?9:16,used=W.slice().sort(function(){return Math.random()-.5});
 for(var i=0;i<n;i++){var e=document.createElement("span");e.textContent=used[i%used.length];var row=i/n*100;e.style.top=(row+Math.random()*4)+"%";e.style.left=(Math.random()*70-5)+"%";e.style.fontSize=(22+Math.random()*26|0)+"px";e.style.setProperty("--r",(Math.random()*16-8).toFixed(1)+"deg");e.style.setProperty("--dx",(Math.random()*60-30|0)+"px");e.style.animationDelay=(-Math.random()*40).toFixed(1)+"s";box.appendChild(e)}
-var B=document.getElementById("buddy"),say=B.querySelector(".say"),t;
-var GOOD=["красава 🔥","вот это да, бро","летник отменяется","мур, верно","так держать","препод в шоке","голова!"];
-var BAD=["бро… летник ближе","мяу. неправильно","ничего, разбери решение","ну ты чего","посмотри подсказку, бро","я бы тоже ошибся (нет)"];
-var IDLE=["бро, ты не сдашь","бро, у тебя летник","решай давай","я слежу 👀","мяу","одну задачку, а?"];
-function talk(arr,ms){if(document.documentElement.classList.contains("nocats"))return;say.textContent=arr[Math.random()*arr.length|0];B.classList.add("talk");clearTimeout(t);t=setTimeout(function(){B.classList.remove("talk")},ms||2600)}
-B.querySelector("svg").onclick=function(){talk(IDLE)};say.onclick=function(){B.classList.remove("talk")};
-new MutationObserver(function(){var v=location.hash.indexOf("exam")<0&&document.querySelector("#app .verdict");if(v&&!v.dataset.seen){v.dataset.seen=1;if(/^Верно/.test(v.textContent.trim()))talk(GOOD);else if(/^Неверно|^Частично/.test(v.textContent.trim()))talk(BAD)}}).observe(document.getElementById("app"),{childList:true,subtree:true});
-setTimeout(function(){talk(IDLE,3500)},4000);setInterval(function(){if(Math.random()<.35)talk(IDLE)},45000);
 })();
 </script>
 
@@ -245,6 +250,7 @@ setTimeout(function(){talk(IDLE,3500)},4000);setInterval(function(){if(Math.rand
 <script src="tasks.js"></script>
 <script src="quiz.js"></script>
 <script src="app.js"></script>
+<script src="support.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" async onload="dispatchEvent(new Event('katex-ready'))"></script>
 </body>
 </html>
