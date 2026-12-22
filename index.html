@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Тренажёр ИЦБ</title>
-<meta name="claude:search" content="Тренажёр для подготовки к экзамену по инвестициям в ценные бумаги. Пробный экзамен из трёх блоков (теория, тесты, кейс), тесты с подсказками и пошаговыми решениями, генератор задач с новыми числами, полные ответы по теории, разборы кейсов и шпаргалка формул. Похож на Quizlet или банк тестов с самопроверкой.">
+<title>Тренажёр КФ</title>
+<meta name="claude:search" content="Тренажёр для подготовки к экзамену по корпоративным финансам 2026: 30 теоретических вопросов с полными ответами и самооценкой по критериям, 30 типов задач с генератором чисел, пошаговыми решениями и пояснениями, шпаргалка формул, тест по теории и пробный экзамен.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;700&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
@@ -68,7 +68,7 @@ html.nocats #bgwords,html.nocats #buddy{display:none}
 @media (prefers-reduced-motion:reduce){#bgwords span,#buddy .tl{animation:none}}
 @media print{#bgwords,#buddy{display:none}}
 </style>
-<script>try{if(localStorage.getItem("icb-cats")==="off")document.documentElement.classList.add("nocats")}catch(e){}</script>
+<script>try{if(localStorage.getItem("kf-cats")==="off")document.documentElement.classList.add("nocats")}catch(e){}</script>
 <header>
   <div class="wrap">
     <svg class="cat-top" viewBox="0 0 100 100" aria-hidden="true" title="мяу" onclick="this.querySelector('.head').animate([{transform:'rotate(0)'},{transform:'rotate(-10deg)'},{transform:'rotate(6deg)'},{transform:'rotate(0)'}],{duration:600})">
@@ -83,14 +83,14 @@ html.nocats #bgwords,html.nocats #buddy{display:none}
         <path d="M33 52 L22 50 M33 55 L22 57 M67 52 L78 50 M67 55 L78 57" stroke="#1d2bd8" stroke-width="1.2" stroke-linecap="round" opacity=".6"/>
       </g>
     </svg>
-    <h1>Тренажёр ИЦБ</h1>
-    <p>Инвестиции в ценные бумаги: пробный экзамен по трём блокам, тесты с подсказками и полными решениями, теория, кейсы и формулы.</p>
+    <h1>Тренажёр КФ</h1>
+    <p>Корпоративные финансы · экзамен 2026: теория по 30 вопросам, 30 типов задач с решениями и пояснениями, формулы, тест и пробный экзамен.</p>
     <nav id="nav">
+      <a href="#home">Главная</a>
       <a href="#exam">Пробный экзамен</a>
-      <a href="#test">Тесты</a>
-      <a href="#gen">Задачи</a>
+      <a href="#tasks">Задачи</a>
       <a href="#theory">Теория</a>
-      <a href="#cases">Кейсы</a>
+      <a href="#quiz">Тест</a>
       <a href="#formulas">Формулы</a>
     </nav>
   </div>
@@ -160,6 +160,19 @@ select{font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(
 .wrow i,.brow i{height:8px;background:var(--soft);border-radius:8px;overflow:hidden;display:block}
 .wrow s,.brow s{display:block;height:100%;background:var(--bad);text-decoration:none}
 .wrow em{font-style:normal;font-size:13px;color:var(--mute);text-align:right}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.ansgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));margin-top:14px}
+.ansf{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:var(--mute)}
+.ansf input{font-size:18px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);min-height:48px;font-variant-numeric:tabular-nums}
+.ansf.good input{border:2px solid var(--ok);background:var(--okbg)}.ansf.wrong input{border:2px solid var(--bad);background:var(--badbg)}
+.ansf em{font-style:normal;font-size:14px}.ansf.good em{color:var(--ok)}.ansf.wrong em{color:var(--bad)}
+.critform{display:grid;gap:8px}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
+.crow small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.term{display:inline-block;background:var(--soft);border-radius:999px;padding:2px 10px;margin:2px 0;font-size:13px;color:var(--ink)}
+.stats.big span{font-size:40px}
+.wrow{display:block}
+.steps li{margin:6px 0}
 </style>
 <main class="wrap" id="app"><p class="meta">Загрузка…</p></main>
 
@@ -207,12 +220,12 @@ details.x{border-left-color:var(--bad)!important}
 footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 footer .wrap{padding-block:18px}
 </style>
-<footer><div class="wrap"><svg class="cat-sleep" viewBox="0 0 70 32" aria-hidden="true"><path d="M8 28 C4 16 16 10 30 12 C40 13 46 18 46 28 Z" fill="currentColor" opacity=".55"/><path d="M38 28 C38 18 44 14 50 15 L52 9 L56 15 L60 15 L63 9 L64 17 C68 21 66 28 60 28 Z" fill="currentColor" opacity=".7"/><path d="M50 22 q2 1.5 4 0 M57 22 q2 1.5 4 0" stroke="var(--bg)" stroke-width="1.3" fill="none" stroke-linecap="round"/><path d="M8 28 C2 28 2 22 8 22" stroke="currentColor" stroke-width="3" fill="none" opacity=".55" stroke-linecap="round"/><text class="z" x="62" y="8" font-size="8" fill="currentColor">z</text><text class="z z2" x="66" y="5" font-size="6" fill="currentColor">z</text></svg>Вопросы блока 2 (задачи и теория) взяты из тестов семестра; где ответ теста расходится с точным расчётом, это сказано в решении. Прогресс и черновики ответов хранятся только в этом браузере.<br><button class="catbtn" id="cattoggle" onclick="var h=document.documentElement,off=h.classList.toggle('nocats');try{localStorage.setItem('icb-cats',off?'off':'on')}catch(e){}this.textContent=off?'Вернуть котиков':'Убрать котиков'">Убрать котиков</button><script>if(document.documentElement.classList.contains("nocats"))document.getElementById("cattoggle").textContent="Вернуть котиков"</script></div></footer>
+<footer><div class="wrap"><svg class="cat-sleep" viewBox="0 0 70 32" aria-hidden="true"><path d="M8 28 C4 16 16 10 30 12 C40 13 46 18 46 28 Z" fill="currentColor" opacity=".55"/><path d="M38 28 C38 18 44 14 50 15 L52 9 L56 15 L60 15 L63 9 L64 17 C68 21 66 28 60 28 Z" fill="currentColor" opacity=".7"/><path d="M50 22 q2 1.5 4 0 M57 22 q2 1.5 4 0" stroke="var(--bg)" stroke-width="1.3" fill="none" stroke-linecap="round"/><path d="M8 28 C2 28 2 22 8 22" stroke="currentColor" stroke-width="3" fill="none" opacity=".55" stroke-linecap="round"/><text class="z" x="62" y="8" font-size="8" fill="currentColor">z</text><text class="z z2" x="66" y="5" font-size="6" fill="currentColor">z</text></svg>Вопросы блока 2 (задачи и теория) взяты из тестов семестра; где ответ теста расходится с точным расчётом, это сказано в решении. Прогресс и черновики ответов хранятся только в этом браузере.<br><button class="catbtn" id="cattoggle" onclick="var h=document.documentElement,off=h.classList.toggle('nocats');try{localStorage.setItem('kf-cats',off?'off':'on')}catch(e){}this.textContent=off?'Вернуть котиков':'Убрать котиков'">Убрать котиков</button><script>if(document.documentElement.classList.contains("nocats"))document.getElementById("cattoggle").textContent="Вернуть котиков"</script></div></footer>
 <div id="bgwords" aria-hidden="true"></div>
 <div id="buddy" aria-hidden="true"><svg viewBox="0 0 64 64"><path class="tl" d="M46 56 C58 56 60 44 54 40" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M14 58 C12 40 20 32 32 32 C44 32 50 40 48 58 Z" fill="currentColor"/><path d="M16 30 L14 10 L26 20 Q32 18 38 20 L50 10 L48 30 C48 40 40 44 32 44 C24 44 16 40 16 30 Z" fill="currentColor"/><ellipse cx="25" cy="30" rx="2.4" ry="3.2" fill="var(--bg)"/><ellipse cx="39" cy="30" rx="2.4" ry="3.2" fill="var(--bg)"/><path d="M30 36 L34 36 L32 38 Z" fill="var(--bg)"/><path d="M20 36 L8 34 M20 38 L9 40 M44 36 L56 34 M44 38 L55 40" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg><div class="say"></div></div>
 <script>
 (function(){
-var W=["бро, ты не сдашь","бро, у тебя летник","YTM сам себя не посчитает","а НКД кто считать будет?","мяу = купон","летник уже бронирует тебя","P/E ratio моего терпения → ∞","бро, β > 1, держись","открой учебник, бро","дюрация твоей подготовки: 0","ещё одна задача и спать","СЧА ÷ паи, запомни","МЕККАМ, МЕОКАМ, МЕУКАМ…","Гордон верит в тебя","не сдашь — летник","D₁, а не D₀, бро","котик верит в тебя","100 баллов или летник","ты сможешь (наверное)","без паники, это просто облигация"];
+var W=["бро, ты не сдашь","бро, у тебя летник","WACC сам себя не посчитает","а NPV кто считать будет?","мяу = маржинальный доход","летник уже бронирует тебя","точка безубыточности твоего терпения","(1+i)(1+α) − 1, запомни","открой конспект, бро","амортизация твоей подготовки: 100%","ещё одна задача и спать","Фишер верит в тебя","D₁ = D₀ × индекс, бро","котик верит в тебя","100 баллов или летник","пояснение = 20 баллов, не забудь","без паники, это просто дисконтирование","Гордон смотрит на тебя"];
 var box=document.getElementById("bgwords"),n=window.innerWidth<700?9:16,used=W.slice().sort(function(){return Math.random()-.5});
 for(var i=0;i<n;i++){var e=document.createElement("span");e.textContent=used[i%used.length];var row=i/n*100;e.style.top=(row+Math.random()*4)+"%";e.style.left=(Math.random()*70-5)+"%";e.style.fontSize=(22+Math.random()*26|0)+"px";e.style.setProperty("--r",(Math.random()*16-8).toFixed(1)+"deg");e.style.setProperty("--dx",(Math.random()*60-30|0)+"px");e.style.animationDelay=(-Math.random()*40).toFixed(1)+"s";box.appendChild(e)}
 var B=document.getElementById("buddy"),say=B.querySelector(".say"),t;
@@ -227,8 +240,10 @@ setTimeout(function(){talk(IDLE,3500)},4000);setInterval(function(){if(Math.rand
 </script>
 
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-<script src="data.js"></script>
-<script src="tq.js"></script>
+<script src="th1.js"></script>
+<script src="th2.js"></script>
+<script src="tasks.js"></script>
+<script src="quiz.js"></script>
 <script src="app.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" async onload="dispatchEvent(new Event('katex-ready'))"></script>
 </body>
