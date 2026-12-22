@@ -38,7 +38,7 @@ const GROUPS=[
 /* состояние */
 const S={view:"home",th:0,thShow:false,tk:null,tkIn:[],tkChecked:false,tkHint:false,tkSol:false,tkExp:"",tkSel:"",
  qz:{f:"all",pool:[],i:0,hist:[]}};
-const crumbs={home:"Главная",theory:"Теория",tasks:"Задачи",formulas:"Формулы",quiz:"Тест по теории",exam:"Пробный экзамен"};
+const crumbs={casino:"Котоказино",home:"Главная",theory:"Теория",tasks:"Задачи",formulas:"Формулы",quiz:"Тест по теории",exam:"Пробный экзамен"};
 
 /* теория: блоки */
 function blocks(b){return b.map(x=>{const [k,a,c]=x;
@@ -63,7 +63,7 @@ return `<section class="card"><h2>Экзамен по корпоративным
 <p class="lead">Билет состоит из <b>одного теоретического вопроса</b> (из 30) и <b>одной задачи</b> (из ~30 типов). Максимум — 100 баллов.</p>
 <div class="stats big"><div><span>40</span>баллов — теория</div><div><span>60</span>баллов — задача</div></div>
 <div class="row" style="justify-content:flex-start"><a class="btn" href="#exam">Пробный экзамен</a><a class="btn alt" href="#tasks">Решать задачи</a><a class="btn alt" href="#theory">Учить теорию</a></div></section>
-<section class="card"><h3>Как оценивают</h3>
+${window.KFC?KFC.homeCard():""}<section class="card"><h3>Как оценивают</h3>
 <div class="lbl">Теоретический вопрос — 5 критериев по 20 баллов</div>
 <div class="scroll"><table class="stack"><thead><tr><th>Критерий</th><th>Отлично</th><th>Хорошо</th><th>Удовл.</th><th>Неуд.</th></tr></thead><tbody>${CRIT.map(c=>`<tr><td>${c[0]}</td><td>18–20</td><td>14–17</td><td>10–13</td><td>0–9</td></tr>`).join("")}<tr><td><b>Итого</b></td><td><b>90–100</b></td><td><b>70–89</b></td><td><b>50–69</b></td><td><b>0–49</b></td></tr></tbody></table></div>
 <div class="lbl">Задача — 100 баллов</div>
@@ -166,7 +166,7 @@ ${ST.exams.length>1?`<div class="lbl">История попыток</div><p clas
 
 /* ---------- РЕНДЕР ---------- */
 function render(){const v=S.view;document.querySelectorAll("#nav a").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")==="#"+v?"page":"false"));
-app.innerHTML=v==="theory"?vTheory():v==="tasks"?vTasks():v==="formulas"?vFormulas():v==="quiz"?vQuiz():v==="exam"?vExam():vHome();
+app.innerHTML=v==="casino"&&KF.casinoView?KF.casinoView():v==="theory"?vTheory():v==="tasks"?vTasks():v==="formulas"?vFormulas():v==="quiz"?vQuiz():v==="exam"?vExam():vHome();
 document.title=(crumbs[v]||"Главная")+" · Тренажёр КФ"}
 function route(){const h=location.hash.slice(1)||"home";S.view=crumbs[h]?h:"home";render();window.scrollTo(0,0)}
 addEventListener("hashchange",route);
@@ -181,25 +181,25 @@ app.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return
  if(ds.tk){setTask(ds.tk);go("tasks");return}
  if(id==="tkrand"){setTask(R.pick(TK).id);return render()}
  if(id==="tkhint"){S.tkIn=readIns();S.tkHint=!S.tkHint;return render()}
- if(id==="tkcheck"||id==="tkgive"){S.tkIn=readIns();S.tkExp=($("#tkexp")||{}).value||S.tkExp;S.tkChecked=true;const ok=S.tk.ans.every((a,k)=>okNum(parseNum(S.tkIn[k]),a));if(id==="tkcheck"){ST.task[S.tk.id]=ST.task[S.tk.id]||{n:0,ok:0};ST.task[S.tk.id].n++;if(ok)ST.task[S.tk.id].ok++;save()}return render()}
+ if(id==="tkcheck"||id==="tkgive"){S.tkIn=readIns();S.tkExp=($("#tkexp")||{}).value||S.tkExp;S.tkChecked=true;const ok=S.tk.ans.every((a,k)=>okNum(parseNum(S.tkIn[k]),a));if(id==="tkcheck"){ST.task[S.tk.id]=ST.task[S.tk.id]||{n:0,ok:0};ST.task[S.tk.id].n++;if(ok)ST.task[S.tk.id].ok++;save();const part=S.tk.ans.some((a,k)=>okNum(parseNum(S.tkIn[k]),a));if(window.KFC)KFC.add(ok?20:part?5:0,ok?"верная задача":"частично")}return render()}
  if(id==="tknew"){setTask(S.tk.id);return render()}
  if(id==="tkagain"){S.tkIn=[];S.tkChecked=false;S.tkHint=false;return render()}
  if(ds.qf){S.qz={f:ds.qf,pool:[],i:0,hist:[]};return render()}
- if(ds.qo!==undefined){const h=S.qz.hist[S.qz.i];if(h.p!==null)return;h.p=+ds.qo;ST.quiz[h.q.key]={ok:h.p===h.q.a};save();return render()}
+ if(ds.qo!==undefined){const h=S.qz.hist[S.qz.i];if(h.p!==null)return;h.p=+ds.qo;ST.quiz[h.q.key]={ok:h.p===h.q.a};save();if(h.p===h.q.a&&window.KFC)KFC.add(5,"тест");return render()}
  if(id==="qznext"){S.qz.i++;return render()}
  if(id==="qzprev"){S.qz.i--;return render()}
  if(id==="qzrestart"){S.qz={f:S.qz.f,pool:[],i:0,hist:[]};return render()}
  if(id==="exstart"){const m=+($("#exmins")||{}).value||90;EX={mins:m};startExam();EX.mins=m;saveEx();return render()}
  if(id==="exquit"){if(confirm("Прервать экзамен? Ответы не сохранятся.")){EX={stage:"intro",mins:EX.mins};saveEx();render()}return}
  if(id==="exfinish"){EX.thText=$("#exth").value;EX.tkExp=$("#exexp").value;EX.tkIn=readIns();const empty=!EX.thText.trim()||EX.tkIn.some(x=>!String(x).trim());if(empty&&!confirm("Не все поля заполнены. Сдать работу?"))return;EX.stage="grade";EX.ek=[];EX.thCrit=[];saveEx();render();scrollTo(0,0);return}
- if(id==="exres"){const T=exTask();const res=T.ans.map((a,k)=>okNum(parseNum(EX.tkIn[k]),a));const sol=Math.round(80*res.filter(Boolean).length/res.length),ekS=Math.round(20*EX.ek.filter(Boolean).length/T.t.ek.length),thS=EX.thCrit.reduce((s,x)=>s+(+x),0);EX.stage="res";ST.exams.push({total:Math.round(thS*0.4+(sol+ekS)*0.6),th:EX.th,task:EX.task.id,d:Date.now()});save();saveEx();render();scrollTo(0,0);return}
+ if(id==="exres"){const T=exTask();const res=T.ans.map((a,k)=>okNum(parseNum(EX.tkIn[k]),a));const sol=Math.round(80*res.filter(Boolean).length/res.length),ekS=Math.round(20*EX.ek.filter(Boolean).length/T.t.ek.length),thS=EX.thCrit.reduce((s,x)=>s+(+x),0);EX.stage="res";const tot=Math.round(thS*0.4+(sol+ekS)*0.6);ST.exams.push({total:tot,th:EX.th,task:EX.task.id,d:Date.now()});save();if(window.KFC)KFC.add(tot,"пробный экзамен");saveEx();render();scrollTo(0,0);return}
  if(id==="exnew"){const m=EX.mins;startExam();EX.mins=m;saveEx();render();scrollTo(0,0);return}
 });
 app.addEventListener("change",e=>{const t=e.target;
  if(t.id==="thsel"){S.th=+t.value;S.thShow=false;return render()}
  if(t.id==="tksel"){setTask(t.value);return render()}
  if(t.dataset.thk!==undefined){const m=ST.th[S.th]=ST.th[S.th]||{};m.k=m.k||[];m.k[+t.dataset.thk]=t.checked;save();return}
- if(t.dataset.crit){const key=t.dataset.crit,ci=+t.dataset.ci;if(key==="ex"){EX.thCrit[ci]=t.value;saveEx()}else{const i=+key.slice(2);const m=ST.th[i]=ST.th[i]||{};m.c=m.c||[];m.c[ci]=t.value;save()}const scroll=scrollY;render();scrollTo(0,scroll);return}
+ if(t.dataset.crit){const key=t.dataset.crit,ci=+t.dataset.ci;if(key==="ex"){EX.thCrit[ci]=t.value;saveEx()}else{const i=+key.slice(2);const m=ST.th[i]=ST.th[i]||{};m.c=m.c||[];m.c[ci]=t.value;if(!m.paid&&m.c.filter(x=>x!==""&&x!=null).length===5){m.paid=1;if(window.KFC)KFC.add(30,"теория")}save()}const scroll=scrollY;render();scrollTo(0,scroll);return}
  if(t.dataset.ek!==undefined){EX.ek[+t.dataset.ek]=t.checked;saveEx();const scroll=scrollY;render();scrollTo(0,scroll);return}
 });
 app.addEventListener("input",e=>{const t=e.target;

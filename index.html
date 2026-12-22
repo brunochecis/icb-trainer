@@ -92,6 +92,7 @@ html.nocats #bgwords,html.nocats #buddy{display:none}
       <a href="#theory">Теория</a>
       <a href="#quiz">Тест</a>
       <a href="#formulas">Формулы</a>
+      <a href="#casino">Котоказино 🎰</a>
     </nav>
   </div>
 </header>
@@ -198,6 +199,36 @@ html.nowinter .garland,html.nowinter .santa,html.nowinter #snow{display:none}
 html.nowinter header .wrap{padding-top:22px}html.nowinter .cat-top{top:18px}
 @media (prefers-reduced-motion:reduce){.garland .bulb{animation:none}}
 @media print{#snow,.garland{display:none}}
+.chipbadge{position:absolute;right:120px;top:44px;z-index:3;background:#ffd166;color:#3a2a00;font-weight:800;border-radius:999px;padding:6px 12px;text-decoration:none;font-size:15px;box-shadow:0 2px 8px rgba(0,0,0,.2);font-variant-numeric:tabular-nums}
+.chipfly{position:fixed;right:18px;top:54px;z-index:40;background:#ffd166;color:#3a2a00;font-weight:800;border-radius:999px;padding:8px 14px;box-shadow:0 6px 18px rgba(0,0,0,.2);animation:chipup 1.9s ease-out forwards;pointer-events:none}
+.chipfly.neg{background:var(--soft);color:var(--ink)}
+@keyframes chipup{0%{opacity:0;transform:translateY(10px)}15%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-24px)}}
+.cz-bal{font-family:Spectral,Georgia,serif;font-size:32px;font-weight:700;background:#ffd166;color:#3a2a00;border-radius:16px;padding:6px 16px}
+.cz-tabs{margin-top:12px}
+.cz-cat{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}@media(min-width:760px){.cz-cat{grid-template-columns:260px minmax(0,1fr)}}
+.cz-avabox{text-align:center}.ava{border-radius:24px;max-width:100%;height:auto;display:block;margin:0 auto}
+.cz-name{font:inherit;font-family:Spectral,Georgia,serif;font-size:24px;font-weight:700;text-align:center;border:1px dashed var(--line);border-radius:12px;padding:6px;margin-top:10px;width:100%;background:var(--bg);color:var(--ink)}
+.cz-rank{font-weight:700;color:var(--blue);margin:6px 0 0}
+.cz-shop{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));margin-top:14px}
+.cz-item{border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center}.cz-item p{margin:0}.cz-item .btn{width:100%;margin-top:auto}
+.cz-bet{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px}
+.cz-broke{background:var(--badbg);border-radius:12px;padding:10px 14px;margin-bottom:12px}
+.cz-edge{background:var(--soft);border-radius:12px;padding:10px 14px;font-size:14px;margin-top:16px}
+.cz-rl{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}@media(min-width:760px){.cz-rl{grid-template-columns:280px minmax(0,1fr);align-items:center}}
+.cz-wheelbox{position:relative;width:min(260px,80vw);aspect-ratio:1;margin:0 auto}
+.cz-wheel{width:100%;height:100%;border-radius:50%;border:8px solid #b8860b;box-shadow:0 6px 20px rgba(0,0,0,.25);display:grid;place-items:center}
+.cz-hub{position:absolute;left:31%;top:31%;width:38%;aspect-ratio:1;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-family:Spectral,Georgia,serif;font-size:30px;font-weight:700;border:4px solid #b8860b}
+.cz-pointer{position:absolute;top:-14px;left:50%;transform:translateX(-50%);z-index:2;color:#ffd166;font-size:26px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.cz-msg{font-weight:700;font-size:18px;min-height:28px}
+.cz-num{font:inherit;font-size:18px;width:90px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.cz-hand{display:flex;flex-wrap:wrap;gap:8px;min-height:84px}
+.cz-card{width:56px;height:80px;border-radius:10px;background:#fff;color:#14110f;border:1px solid #ccc;display:grid;place-items:center;font-size:20px;font-weight:700;box-shadow:0 3px 8px rgba(0,0,0,.15)}
+.cz-card.red{color:#c1121f}.cz-card.back{background:repeating-linear-gradient(45deg,#1d2bd8,#1d2bd8 6px,#3a47e8 6px,#3a47e8 12px);color:#fff}
+.cz-slots{text-align:center}.cz-reels{display:inline-flex;gap:10px;padding:14px;border-radius:20px;background:#1b1b24;box-shadow:inset 0 4px 12px rgba(0,0,0,.5)}
+.cz-reel{width:clamp(70px,18vw,96px);aspect-ratio:1;display:grid;place-items:center;font-size:clamp(38px,10vw,54px);background:#fff;border-radius:14px}
+.cz-pay{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:14px;color:var(--mute);margin-top:8px}
+.cz-homerow{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.cz-homerow .ava{margin:0}.cz-homerow>div{flex:1 1 220px}
+@media(max-width:700px){.chipbadge{top:40px;font-size:14px;right:70px}}
 </style>
 <main class="wrap" id="app"><p class="meta">Загрузка…</p></main>
 
@@ -261,6 +292,7 @@ for(var i=0;i<n;i++){var e=document.createElement("span");e.textContent=used[i%u
 <script src="th2.js"></script>
 <script src="tasks.js"></script>
 <script src="quiz.js"></script>
+<script src="casino.js"></script>
 <script src="app.js"></script>
 <script src="support.js"></script>
 <script src="winter.js"></script>
