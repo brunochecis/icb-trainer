@@ -68,7 +68,7 @@ html.nocats #bgwords,html.nocats #buddy{display:none}
 @media (prefers-reduced-motion:reduce){#bgwords span,#buddy .tl{animation:none}}
 @media print{#bgwords,#buddy{display:none}}
 </style>
-<script>try{if(localStorage.getItem("kf-cats")==="off")document.documentElement.classList.add("nocats")}catch(e){}</script>
+<script>try{if(localStorage.getItem("kf-winter")==="off")document.documentElement.classList.add("nowinter")}catch(e){}try{if(localStorage.getItem("kf-cats")==="off")document.documentElement.classList.add("nocats")}catch(e){}</script>
 <header>
   <div class="wrap">
     <svg class="cat-top" viewBox="0 0 100 100" aria-hidden="true" title="мяу" onclick="this.querySelector('.head').animate([{transform:'rotate(0)'},{transform:'rotate(-10deg)'},{transform:'rotate(6deg)'},{transform:'rotate(0)'}],{duration:600})">
@@ -186,6 +186,18 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .catpill[hidden]{display:none}
 html.nocats .catpill,html.nocats .cattoast,html.nocats .paws{display:none}
 @media (max-width:700px){.catpill{left:62px}.catmenu{bottom:52px}}
+header{position:relative}
+.garland{position:absolute;left:0;right:0;top:0;height:30px;overflow:hidden;pointer-events:none;z-index:2}
+.garland svg{display:block}
+.garland .bulb{animation:twinkle 2.7s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:1;filter:drop-shadow(0 0 4px rgba(255,255,255,.8))}50%{opacity:.45;filter:none}}
+header .wrap{padding-top:36px}
+.cat-top{top:30px}
+#snow{position:fixed;inset:0;z-index:3;pointer-events:none}
+html.nowinter .garland,html.nowinter .santa,html.nowinter #snow{display:none}
+html.nowinter header .wrap{padding-top:22px}html.nowinter .cat-top{top:18px}
+@media (prefers-reduced-motion:reduce){.garland .bulb{animation:none}}
+@media print{#snow,.garland{display:none}}
 </style>
 <main class="wrap" id="app"><p class="meta">Загрузка…</p></main>
 
@@ -251,6 +263,7 @@ for(var i=0;i<n;i++){var e=document.createElement("span");e.textContent=used[i%u
 <script src="quiz.js"></script>
 <script src="app.js"></script>
 <script src="support.js"></script>
+<script src="winter.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" async onload="dispatchEvent(new Event('katex-ready'))"></script>
 </body>
 </html>
