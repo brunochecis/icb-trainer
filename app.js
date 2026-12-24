@@ -82,9 +82,8 @@ function vTheory(){const i=S.th,t=TH[i],my=ST.th[i]||{};return `<section class="
 <p class="crit"><b>Суть в одной фразе:</b> ${esc(t.gist)}</p>
 <div class="lbl">План ответа (чек-лист)</div>
 <div class="check">${t.k.map((x,k)=>`<label><input type="checkbox" data-thk="${k}" ${my.k&&my.k[k]?"checked":""}> <span>${esc(x)}</span></label>`).join("")}</div>
-<details ${S.thShow?"open":""} id="thfull"><summary>Развёрнутый ответ — как писать на экзамене</summary><div class="answer essay">${essay(i)}</div></details>
+<details open id="thfull"><summary>Полный ответ: теория + формулы</summary><div class="answer essay">${essay(i)}</div><div class="answer"><h4 class="subh">Формулы, таблицы и схемы</h4>${blocks(t.b)}<p class="ex"><b>Вывод.</b> ${esc(t.concl)}</p><p class="meta">Ключевые термины: ${t.terms.map(x=>`<span class="term">${esc(x)}</span>`).join(" ")}</p></div></details>
 <details id="thkey"><summary>Опорные фразы для запоминания</summary><p class="meta">Выучи первую фразу каждого абзаца — остальное легко развернуть своими словами.</p><ol class="keyph">${(KF.ES&&KF.ES[i]||[]).map(p=>`<li>${esc(first(p))}</li>`).join("")}</ol></details>
-<details id="thconsp"><summary>Конспект: таблицы, схемы и формулы</summary><div class="answer">${blocks(t.b)}<p class="ex"><b>Вывод.</b> ${esc(t.concl)}</p><p class="meta">Ключевые термины: ${t.terms.map(x=>`<span class="term">${esc(x)}</span>`).join(" ")}</p></div></details>
 <div class="row"><button class="btn alt" data-th="${i-1}" ${i?"":"disabled"}>← Назад</button><button class="btn alt" data-th="${i+1}" ${i<29?"":"disabled"}>Дальше →</button></div></section>
 <section class="card"><h3>Напиши ответ сам</h3><p class="meta">Закрой полный ответ, напиши по плану, потом сравни и оцени себя по критериям экзамена.</p>
 <textarea id="thnote" rows="9" placeholder="Определение… Виды… Формулы… Пример… Вывод…">${esc(ST.notes[i]||"")}</textarea>
@@ -157,7 +156,7 @@ if(EX.stage==="grade")return `<section class="card"><div class="exhead">${steps}
 <div class="lbl">Отметь, что из обязательного есть в твоём пояснении (20 баллов)</div><div class="check">${T.t.ek.map((x,k)=>`<label><input type="checkbox" data-ek="${k}" ${EX.ek[k]?"checked":""}> <span>${esc(x)}</span></label>`).join("")}</div>
 <p class="selfscore">Задача: решение <b>${sol}</b>/80 + пояснение <b>${ekS}</b>/20 = <b>${tkS}</b>/100</p></section>
 <section class="card"><p class="tag">Теория · самооценка</p><h3>${esc(th.q)}</h3><div class="lbl">Твой ответ</div><p class="crit">${nl(EX.thText)||"— (пусто)"}</p>
-<details><summary>Эталонный ответ (текст)</summary><div class="answer essay">${essay(EX.th)}</div></details><details><summary>Конспект с таблицами и формулами</summary><div class="answer">${blocks(th.b)}<p class="ex"><b>Вывод.</b> ${esc(th.concl)}</p></div></details>
+<details><summary>Эталонный ответ: теория + формулы</summary><div class="answer essay">${essay(EX.th)}</div><div class="answer"><h4 class="subh">Формулы, таблицы и схемы</h4>${blocks(th.b)}<p class="ex"><b>Вывод.</b> ${esc(th.concl)}</p></div></details>
 <div class="lbl">Чек-лист эталона</div><ul>${th.k.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
 <div class="lbl">Поставь баллы по каждому критерию (честно 🙂)</div>${critForm("ex",crit)}
 <div class="row"><span></span><button class="btn" id="exres" ${thS===null?"disabled":""}>Показать итог</button></div></section>`;
