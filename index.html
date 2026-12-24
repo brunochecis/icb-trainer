@@ -236,6 +236,9 @@ html.nowinter header .wrap{padding-top:22px}html.nowinter .cat-top{top:18px}
 .admcard input{font:inherit;font-size:17px;width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:46px}
 .admrow{display:flex;gap:8px}.admrow input{flex:1}
 .admerr{color:var(--bad);min-height:20px;margin:6px 0 0;font-weight:600}
+.essay p{line-height:1.7;margin:0 0 12px}
+.keyph li{margin:6px 0;line-height:1.5}
+details#thkey,details#thconsp{margin-top:10px}
 </style>
 <main class="wrap" id="app"><p class="meta">Загрузка…</p></main>
 
@@ -297,6 +300,8 @@ for(var i=0;i<n;i++){var e=document.createElement("span");e.textContent=used[i%u
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script src="th1.js"></script>
 <script src="th2.js"></script>
+<script src="es1.js"></script>
+<script src="es2.js"></script>
 <script src="tasks.js"></script>
 <script src="quiz.js"></script>
 <script src="casino.js"></script>
